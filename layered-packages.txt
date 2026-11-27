@@ -1,0 +1,22 @@
+# rpm-ostree 分层包（直接请求安装的包，依赖由 rpm-ostree 自动解析）
+# 安装命令见 scripts/install-system-layer.sh
+# 采集自：rpm-ostree status   (2026-11-28)
+
+# 输入法框架与前端
+fcitx5
+fcitx5-autostart
+fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+
+# Rime 引擎
+fcitx5-rime
+librime-lua
+
+# 早期 ibus-rime 方案保留的包（备用）
+ibus-rime
+
+# 自动引入的依赖（无需显式安装，仅作记录）
+# fcitx5-data fcitx5-libs fcitx5-gtk3 fcitx5-gtk4
+# fcitx5-qt6 fcitx5-qt-qt6gui fcitx5-qt-libfcitx5qt6widgets
+# xcb-imdkit librime opencc brise leveldb marisa gflags glog
