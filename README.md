@@ -11,7 +11,7 @@ Bazzite（Fedora Kinoite / KDE Plasma 6 / Wayland）上的中文输入法配置�
 | 层 | 内容 | 位置 |
 | --- | --- | --- |
 | 系统分层（rpm-ostree） | 输入法框架、引擎、GTK/Qt 前端 | `layered-packages.txt` |
-| 用户层 | fcitx5 配置、主题、环境变量、自启覆盖 | `config/`、`themes/` |
+| 用户层 | fcitx5 配置、主题、环境变量、Plasma Wayland 会话环境、自启覆盖 | `config/`、`themes/` |
 | 下载获得 | 雾凇拼音词库（体积较大，不入库） | `scripts/install-rime-ice.sh` |
 
 ## 恢复步骤
@@ -50,6 +50,14 @@ fcitx5 由 KWin 的 Wayland 输入法前端启动（`~/.config/kwinrc` 里的 `[
 这是 [KDE Plasma 的推荐方案](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma)；
 如果全局设置了 `GTK_IM_MODULE` / `QT_IM_MODULE`，fcitx5 会提示「推荐使用 Wayland 输入法前端」，
 并可能出现候选框闪烁。
+
+Fedora/Bazzite 自带的 `/etc/profile.d/fcitx5.sh` 和 `/etc/X11/xinit/xinputrc` 仍会导出
+`GTK_IM_MODULE=fcitx` / `QT_IM_MODULE=fcitx`。仓库里的
+`config/plasma-workspace/env/90-wayland-im.sh` 会被安装到
+`~/.config/plasma-workspace/env/`，由 startplasma 在启动 KWin 前 source，
+在 Wayland 会话中 unset 这些变量，并加上 `QT_IM_MODULES="wayland;fcitx;ibus"`
+（Qt 6.7+ 优先 Wayland 前端，XWayland/专有 Qt 应用回退到 im module）。
+这样无需 sudo 改动系统包自带的文件。
 
 个别只在 X11/XWayland 下运行的应用若无法输入，再单独给它加变量，例如：
 

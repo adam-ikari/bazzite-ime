@@ -7,6 +7,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 mkdir -p \
   "$HOME/.config/environment.d" \
+  "$HOME/.config/plasma-workspace/env" \
   "$HOME/.config/autostart" \
   "$HOME/.config/fcitx5/conf" \
   "$HOME/.config/fontconfig" \
@@ -14,6 +15,7 @@ mkdir -p \
 
 echo "==> 复制 fcitx5 配置与主题"
 cp -a "$REPO_DIR/config/environment.d/." "$HOME/.config/environment.d/"
+cp -a "$REPO_DIR/config/plasma-workspace/env/." "$HOME/.config/plasma-workspace/env/"
 cp -f "$REPO_DIR/config/autostart/ibus.desktop" "$HOME/.config/autostart/ibus.desktop"
 cp -f "$REPO_DIR/config/fcitx5/profile" "$HOME/.config/fcitx5/profile"
 cp -f "$REPO_DIR/config/fcitx5/conf/classicui.conf" "$HOME/.config/fcitx5/conf/classicui.conf"
@@ -59,13 +61,22 @@ PY
 
 echo
 echo "==> 检查会话中残留的 IM 环境变量"
-for v in GTK_IM_MODULE QT_IM_MODULE SDL_IM_MODULE; do
+for v in GTK_IM_MODULE SDL_IM_MODULE; do
   value="${!v:-}"
   if [ -n "$value" ]; then
     echo "  警告: $v=$value 仍在当前会话中。"
     echo "         若来自 im-config 或 /etc/environment.d，请清除，避免绕过 Wayland 前端。"
   fi
 done
+case "${QT_IM_MODULES:-}" in
+  *wayland*) ;;
+  *)
+    if [ -n "${QT_IM_MODULE:-}" ]; then
+      echo "  警告: QT_IM_MODULE=${QT_IM_MODULE} 且 QT_IM_MODULES 未包含 wayland。"
+      echo "         重新登录后由 plasma-workspace/env/90-wayland-im.sh 修正。"
+    fi
+    ;;
+esac
 
 echo
 echo "==> 完成。重新登录一次让环境变量与 KDE 设置生效。"
