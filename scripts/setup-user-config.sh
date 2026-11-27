@@ -58,4 +58,14 @@ print(f"  {p}: InputMethod[$e]={desired}")
 PY
 
 echo
+echo "==> 检查会话中残留的 IM 环境变量"
+for v in GTK_IM_MODULE QT_IM_MODULE SDL_IM_MODULE; do
+  value="${!v:-}"
+  if [ -n "$value" ]; then
+    echo "  警告: $v=$value 仍在当前会话中。"
+    echo "         若来自 im-config 或 /etc/environment.d，请清除，避免绕过 Wayland 前端。"
+  fi
+done
+
+echo
 echo "==> 完成。重新登录一次让环境变量与 KDE 设置生效。"

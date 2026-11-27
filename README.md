@@ -40,6 +40,28 @@ systemctl reboot
 - **候选框**：横向排列、鼠标滚轮翻页、深色蓝边主题 `bazzite-blue`（跟随 KDE 强调色）
 - 输入 `rq` 能出当前日期，说明 librime-lua 正常加载
 
+## Wayland 输入法前端与环境变量
+
+`~/.config/environment.d/90-fcitx5.conf` **只**设置 `XMODIFIERS=@im=fcitx`（供 X11 / XWayland
+应用走 XIM），刻意不设置 `GTK_IM_MODULE` / `QT_IM_MODULE` / `SDL_IM_MODULE`。
+
+fcitx5 由 KWin 的 Wayland 输入法前端启动（`~/.config/kwinrc` 里的 `[Wayland] InputMethod`，
+由 `setup-user-config.sh` 写入）：GTK3/4 走 text-input-v3，Qt5/6 在 KWin 下走 text-input-v2。
+这是 [KDE Plasma 的推荐方案](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma)；
+如果全局设置了 `GTK_IM_MODULE` / `QT_IM_MODULE`，fcitx5 会提示「推荐使用 Wayland 输入法前端」，
+并可能出现候选框闪烁。
+
+个别只在 X11/XWayland 下运行的应用若无法输入，再单独给它加变量，例如：
+
+```bash
+GTK_IM_MODULE=fcitx <应用命令>
+QT_IM_MODULE=fcitx <应用命令>
+```
+
+若系统曾用 `im-config` 设过全局 IM，用 `im-config -n none` 清除（或在图形界面选择
+“do not set any IM from im-config and use desktop default”）。分层里的 `fcitx5-gtk` /
+`fcitx5-qt` 仍然保留，供 XWayland 应用和上述单独设置时使用。
+
 ## 维护
 
 更新雾凇词库：
@@ -67,5 +89,6 @@ systemctl reboot
 ## 说明
 
 - ibus 没有卸载，只是禁用了自启（见 `config/autostart/ibus.desktop`），并保留了 `ibus-rime` 作为备选。
+- KDE Plasma 下**不要**设置 `GTK_IM_MODULE` / `QT_IM_MODULE` / `SDL_IM_MODULE`：原生 Wayland 应用走 fcitx5 的 Wayland 输入法前端，只有 XWayland 应用需要 `XMODIFIERS=@im=fcitx`。全局设置前三者会导致候选窗口闪烁。详见 [官方说明](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma)。
 - 字体渲染配置 `config/fontconfig/fonts.conf` 来自 KDE 系统设置 → 字体（hintslight + 全局抗锯齿），不是输入法文件的一部分。
 - 主题里 4 个 SVG 来自 fcitx5，见 `NOTICE.md`。
